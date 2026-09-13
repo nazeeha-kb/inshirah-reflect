@@ -16,7 +16,7 @@ import { getTafseerSourceMeta, TAFSEER_SOURCES } from "@/lib/tafseerSources";
 import { cn } from "@/lib/utils";
 
 export default function TafseerSourceSelect({ className = "", compact = false }) {
-  const { tafseerSource, setTafseerSource } = useUISettings();
+  const { tafseerSource, setTafseerSource, t } = useUISettings();
   const selected = getTafseerSourceMeta(tafseerSource);
 
   return (
@@ -25,7 +25,7 @@ export default function TafseerSourceSelect({ className = "", compact = false })
         <Button
           type="button"
           variant="outline"
-          aria-label="Select tafseer source"
+          aria-label={t("tafseerSourceAria")}
           className={cn(
             "w-full justify-between gap-2 rounded-xl border-(--border) bg-white font-normal text-slate-800 shadow-sm",
             "hover:border-[#ccd6dc] hover:bg-white hover:text-slate-800",
@@ -46,7 +46,7 @@ export default function TafseerSourceSelect({ className = "", compact = false })
         className="w-56 rounded-xl border border-(--border) bg-white p-1 text-slate-800 shadow-md ring-0"
       >
         <DropdownMenuLabel className="px-2 py-1.5 text-xs font-medium text-slate-500">
-          Tafseer source
+          {t("tafseerSourceLabel")}
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-(--border)" />
         <DropdownMenuRadioGroup value={tafseerSource} onValueChange={setTafseerSource}>

@@ -120,7 +120,7 @@ export default function AyahAudioButton({ verseKey, recitationId = 7 }) {
         {playing ? (
           <span className="text-[11px] font-semibold leading-none">❚❚</span>
         ) : (
-          <span className="ml-0.5 text-[11px] font-semibold leading-none">▶</span>
+          <span className="ms-0.5 text-[11px] font-semibold leading-none">▶</span>
         )}
       </button>
       <audio ref={audioRef} preload="metadata" crossOrigin="anonymous" />

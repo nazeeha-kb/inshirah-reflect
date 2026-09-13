@@ -54,7 +54,7 @@ export default function ReflectionSearchLink({
       onClick={handleRerun}
       disabled={disabled}
       title={`Search again for "${query}"`}
-      className={`w-full cursor-pointer text-left transition hover:opacity-90 focus-visible:focus-ring disabled:cursor-not-allowed ${className}`}
+      className={`w-full cursor-pointer text-start transition hover:opacity-90 focus-visible:focus-ring disabled:cursor-not-allowed ${className}`}
     >
       {children}
     </Component>

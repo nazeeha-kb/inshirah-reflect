@@ -26,9 +26,11 @@ import SyncStatusBadge from "@/components/SyncStatusBadge";
 import { toast } from "sonner";
 import { BookOpenTextIcon } from "@phosphor-icons/react";
 import ReflectionSearchLink from "@/components/ReflectionSearchLink";
+import { useUISettings } from "@/components/UISettingsProvider";
+import { ChevronBack } from "@/components/DirectionalIcon";
 
-function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString(undefined, {
+function formatDate(isoDate, locale = "en") {
+  return new Date(isoDate).toLocaleDateString(locale === "ar" ? "ar" : "en", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -42,7 +44,7 @@ function ayahCapsuleLabel(ayah) {
   return "";
 }
 
-function LoadMoreButton({ loadingMore, onClick }) {
+function LoadMoreButton({ loadingMore, onClick, labels }) {
   return (
     <div className="mt-8 flex justify-center">
       <button
@@ -52,7 +54,7 @@ function LoadMoreButton({ loadingMore, onClick }) {
         className="focus-ring inline-flex h-11 min-w-[10rem] items-center justify-center rounded-full border border-[var(--border)] bg-white px-6 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:cursor-wait disabled:opacity-60"
         aria-busy={loadingMore}
       >
-        {loadingMore ? "Loading…" : "Load more"}
+        {loadingMore ? labels.loading : labels.loadMore}
       </button>
     </div>
   );
@@ -112,6 +114,7 @@ function mergeSyncStatusFromLocal(serverList) {
 }
 
 export default function ReflectionsPage() {
+  const { t, language } = useUISettings();
   const [reflections, setReflections] = useState([]);
   const [useServerList, setUseServerList] = useState(false);
   const [nextCursor, setNextCursor] = useState(null);
@@ -320,8 +323,8 @@ export default function ReflectionsPage() {
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-20 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-5xl text-[var(--teal)]">My Reflections</h1>
-            <p className="mt-2 text-sm text-slate-600">Your spiritual journey, captured verse by verse.</p>
+            <h1 className="text-5xl text-[var(--teal)]">{t("reflectionsTitle")}</h1>
+            <p className="mt-2 text-sm text-slate-600">{t("reflectionsSubtitle")}</p>
             {/* <SyncLegend /> */}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -329,26 +332,26 @@ export default function ReflectionsPage() {
               href="/"
               className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--teal)] px-5 text-sm font-semibold text-white transition hover:brightness-105 focus-visible:focus-ring"
             >
-              + New Reflection
+              {t("reflectionsNew")}
             </Link>
           </div>
         </div>
 
         <div className="relative mt-8 flex flex-col gap-3 sm:flex-row sm:items-stretch" ref={filterRef}>
           <div className="relative min-w-0 flex-1">
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+            <span className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-slate-400">
               <SearchIcon className="h-5 w-5" />
             </span>
             <label htmlFor="dash-search" className="sr-only">
-              Search reflections
+              {t("reflectionsSearchLabel")}
             </label>
             <input
               id="dash-search"
               name="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="focus-ring h-12 w-full rounded-full border border-[var(--border)] bg-white py-3 pl-12 pr-4 text-sm text-slate-800 placeholder:text-slate-400"
-              placeholder="Search by verse, keyword, or mood..."
+              className="focus-ring h-12 w-full rounded-full border border-[var(--border)] bg-white py-3 ps-12 pe-4 text-sm text-slate-800 placeholder:text-slate-400"
+              placeholder={t("reflectionsSearchPlaceholder")}
             />
           </div>
           <div className="relative shrink-0">
@@ -360,7 +363,7 @@ export default function ReflectionsPage() {
               aria-controls="reflection-filters"
             >
               <SlidersIcon className="h-4 w-4 text-slate-600" />
-              Filters
+              {t("reflectionsFilters")}
               {hasActiveFilters ? (
                 <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[var(--peach-soft)] px-1.5 text-xs font-semibold text-[var(--peach)]">
                   {filterCount}
@@ -370,12 +373,12 @@ export default function ReflectionsPage() {
             {filtersOpen ? (
               <div
                 id="reflection-filters"
-                className="absolute right-0 z-20 mt-2 w-[min(100vw-2rem,22rem)] rounded-2xl border border-[var(--border)] bg-white p-4 shadow-lg sm:left-auto"
+                className="absolute end-0 z-20 mt-2 w-[min(100vw-2rem,22rem)] rounded-2xl border border-[var(--border)] bg-white p-4 shadow-lg"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Date</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t("reflectionsDate")}</p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   <label className="block text-xs text-slate-600">
-                    From
+                    {t("reflectionsFrom")}
                     <input
                       type="date"
                       value={dateFrom}
@@ -384,7 +387,7 @@ export default function ReflectionsPage() {
                     />
                   </label>
                   <label className="block text-xs text-slate-600">
-                    To
+                    {t("reflectionsTo")}
                     <input
                       type="date"
                       value={dateTo}
@@ -395,7 +398,7 @@ export default function ReflectionsPage() {
                 </div>
                 {allTags.length > 0 ? (
                   <>
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Tags</p>
+                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("reflectionsTags")}</p>
                     <ul className="mt-2 max-h-40 space-y-2 overflow-y-auto">
                       {allTags.map((tag) => (
                         <li key={tag}>
@@ -413,7 +416,7 @@ export default function ReflectionsPage() {
                     </ul>
                   </>
                 ) : (
-                  <p className="mt-4 text-xs text-slate-500">Add tags when saving a reflection to filter by them.</p>
+                  <p className="mt-4 text-xs text-slate-500">{t("reflectionsTagsHint")}</p>
                 )}
                 {hasActiveFilters ? (
                   <button
@@ -421,7 +424,7 @@ export default function ReflectionsPage() {
                     onClick={clearFilters}
                     className="mt-4 w-full rounded-full border border-[var(--border)] py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                   >
-                    Clear filters
+                    {t("reflectionsClearFilters")}
                   </button>
                 ) : null}
               </div>
@@ -431,28 +434,28 @@ export default function ReflectionsPage() {
 
         {filtered.length === 0 && reflections.length > 0 ? (
           <section className="surface-card mt-8 p-10 text-center">
-            <h2 className="text-2xl text-slate-800">No matches</h2>
-            <p className="mt-2 text-sm text-slate-600">Try adjusting search or filters.</p>
+            <h2 className="text-2xl text-slate-800">{t("reflectionsNoMatches")}</h2>
+            <p className="mt-2 text-sm text-slate-600">{t("reflectionsNoMatchesBody")}</p>
           </section>
         ) : null}
 
         {loadingInitial ? (
           <section className="surface-card mt-8 p-10 text-center" aria-busy="true">
-            <p className="text-sm text-slate-500">Loading reflections…</p>
+            <p className="text-sm text-slate-500">{t("reflectionsLoading")}</p>
           </section>
         ) : null}
 
         {!loadingInitial && reflections.length === 0 ? (
           <section className="surface-card mt-8 p-10 text-center">
-            <h2 className="text-3xl text-slate-800">No reflections yet</h2>
-            <p className="mt-3 text-sm text-slate-600">Start your first reflection and it will appear here.</p>
+            <h2 className="text-3xl text-slate-800">{t("reflectionsEmpty")}</h2>
+            <p className="mt-3 text-sm text-slate-600">{t("reflectionsEmptyBody")}</p>
           </section>
         ) : !loadingInitial && filtered.length > 0 ? (
           <section className="mt-8 grid gap-4 md:grid-cols-2" aria-label="Saved reflections">
             {filtered.map((item) => (
               <article
                 key={item.tempId || item.serverId || item.id}
-                className="group rounded-3xl border border-[var(--border)] bg-[linear-gradient(180deg,#ffffff_0%,#fbfaf8_100%)] p-6 text-left shadow-[0_10px_30px_-22px_rgba(15,23,42,0.35)] transition hover:border-[var(--teal)]/40 hover:shadow-md flex flex-col"
+                className="group flex flex-col rounded-3xl border border-[var(--border)] bg-[linear-gradient(180deg,#ffffff_0%,#fbfaf8_100%)] p-6 text-start shadow-[0_10px_30px_-22px_rgba(15,23,42,0.35)] transition hover:border-[var(--teal)]/40 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
                   <ReflectionSearchLink
@@ -460,7 +463,7 @@ export default function ReflectionsPage() {
                     className="min-w-0 flex-1 rounded-lg focus-visible:focus-ring"
                   >
                     <p className="text-xs leading-snug text-[var(--peach)] hover:underline">
-                      ← Search results on:{" "}
+                      <ChevronBack className="me-1 inline size-3.5 align-[-0.15em]" />{t("reflectionsSearchResultsOn")}{" "}
                       <span className="font-medium text-slate-700 hover:text-[var(--teal)]">
                         &ldquo;{item.emotion || "—"}&rdquo;
                       </span>

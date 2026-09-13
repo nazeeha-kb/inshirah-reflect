@@ -1,6 +1,18 @@
 "use client";
 
-export default function ConfirmModal({ open, title, description, confirmLabel = "Delete", cancelLabel = "Cancel", onConfirm, onCancel, danger }) {
+import { useUISettings } from "@/components/UISettingsProvider";
+
+export default function ConfirmModal({
+  open,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+  danger,
+}) {
+  const { t } = useUISettings();
   if (!open) return null;
 
   return (
@@ -8,21 +20,21 @@ export default function ConfirmModal({ open, title, description, confirmLabel = 
       <button
         type="button"
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"
-        aria-label="Close"
+        aria-label={t("confirmClose")}
         onClick={onCancel}
       />
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 shadow-xl">
         <h2 id="confirm-modal-title" className="font-serif text-xl text-slate-900">
           {title}
         </h2>
-        {description ? <p className="mt-2 text-sm text-slate-600">{description}</p> : null}
+        {description ? <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p> : null}
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             className="rounded-full border border-[var(--border)] bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:focus-ring"
           >
-            {cancelLabel}
+            {cancelLabel || t("commonCancel")}
           </button>
           <button
             type="button"
@@ -31,7 +43,7 @@ export default function ConfirmModal({ open, title, description, confirmLabel = 
               danger ? "bg-rose-600 hover:bg-rose-700" : "bg-[var(--teal)] hover:brightness-105"
             }`}
           >
-            {confirmLabel}
+            {confirmLabel || t("commonDelete")}
           </button>
         </div>
       </div>

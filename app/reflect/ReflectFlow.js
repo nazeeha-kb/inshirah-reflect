@@ -15,13 +15,12 @@ import { cacheVerseForReflection } from "@/lib/reflections/verseCache";
 const PER_PAGE = 8;
 
 export default function ReflectFlow() {
-  console.log("ENV KEYS:", Object.keys(process.env).filter(k => k.includes("QURAN")));
   const searchParams = useSearchParams();
   const router = useRouter();
   const emotionQuery = useMemo(() => searchParams.get("q")?.trim() || "", [searchParams]);
   const queryTafseerSource = useMemo(() => searchParams.get("tafseer")?.trim() || "", [searchParams]);
   const page = useMemo(() => Math.max(1, Number(searchParams.get("page") || "1")), [searchParams]);
-  const { tafseerSource, setTafseerSource } = useUISettings();
+  const { tafseerSource, setTafseerSource, t } = useUISettings();
 
   const [, startTransition] = useTransition();
   const [ayahs, setAyahs] = useState([]);
@@ -54,7 +53,7 @@ export default function ReflectFlow() {
     });
 
     if (!emotionQuery) {
-      setError("Please go back and enter an emotion.");
+      setError(t("reflectEnterEmotion"));
       setLoading(false);
       return;
     }
@@ -78,7 +77,7 @@ export default function ReflectFlow() {
         if (payload?.code === "UNAVAILABLE") {
           if (alive) {
             setAyahs([]);
-            setError(payload?.message || "Search is temporarily unavailable. Please try again.");
+            setError(payload?.message || t("reflectUnavailable"));
           }
           return;
         }
@@ -87,19 +86,19 @@ export default function ReflectFlow() {
           const msg =
             payload?.message ||
             (payload?.code === "SDK_AUTH"
-              ? "Quran Foundation authentication failed. Check QF_CLIENT_ID, QF_CLIENT_SECRET, and QF_ENV (prelive vs production)."
+              ? t("reflectAuthFailed")
               : payload?.code === "NETWORK"
-                ? "Check your connection and try again."
+                ? t("reflectNetwork")
                 : payload?.code === "EMPTY"
-                  ? "No results found for this search."
-                  : "Search request failed.");
+                  ? t("reflectEmptyResults")
+                  : t("reflectRequestFailed"));
           throw new Error(msg);
         }
         if (alive) {
           const nextAyahs = Array.isArray(payload.ayahs) ? payload.ayahs : [];
           setAyahs(nextAyahs);
           if (nextAyahs.length === 0) {
-            setError(payload?.message || "No results found for this search.");
+            setError(payload?.message || t("reflectEmptyResults"));
           }
           try {
             if (emotionQuery) {
@@ -113,9 +112,9 @@ export default function ReflectFlow() {
         if (alive) {
           const msg = loadError?.message || "";
           if (/failed to fetch|network/i.test(msg)) {
-            setError("Check your connection and try again.");
+            setError(t("reflectNetwork"));
           } else {
-            setError(msg || "Search request failed.");
+            setError(msg || t("reflectRequestFailed"));
           }
         }
         searchDebug("reflect.fetch.error", { message: loadError?.message });
@@ -128,6 +127,7 @@ export default function ReflectFlow() {
     return () => {
       alive = false;
     };
+    // Search results are tafsir-agnostic; do not refetch when tafseerSource changes.
     // Search results are tafsir-agnostic; do not refetch when tafseerSource changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
   }, [emotionQuery]);
@@ -152,20 +152,22 @@ export default function ReflectFlow() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-15 sm:px-6">
-        <p className="text-xs font-semibold tracking-[0.25em] uppercase text-[var(--peach)]">New Reflection:</p>
-        <h1 className="mt-2 text-6xl text-[var(--teal)]">{emotionQuery || "Reflection"}</h1>
-        <p className="mt-3 text-sm text-slate-600">Select an ayah to reflect on.</p>
+        <p className="text-xs font-semibold tracking-[0.25em] uppercase text-[var(--peach)]">{t("reflectNewLabel")}</p>
+        <h1 className="mt-2 text-6xl text-[var(--teal)]">
+          <span className="bidi-plain">{emotionQuery || t("reflectDefaultTitle")}</span>
+        </h1>
+        <p className="mt-3 text-sm text-slate-600">{t("reflectSelectAyah")}</p>
 
         <section className="mt-8 space-y-6" aria-live="polite" aria-busy={loading}>
           {loading && <AyahsLoadingSkeleton count={3} />}
           {loading && (
-            <p className="sr-only">Loading curated ayahs for your reflection. Please wait.</p>
+            <p className="sr-only">{t("reflectLoadingAyahs")}</p>
           )}
           {!loading && error && <p className="surface-card border-rose-300 p-6 text-sm text-rose-700">{error}</p>}
 
           {!loading && !error && ayahs.length === 0 ? (
             <p className="surface-card p-6 text-sm text-slate-600">
-              No verses matched this search. Try different words or check the browser console with search debug enabled.
+              {t("reflectEmpty")}
             </p>
           ) : null}
 
@@ -201,48 +203,47 @@ export default function ReflectFlow() {
               >
                 {/* Check reflected */}
                 {reflectedKeys.has(ayah.verseKey) ? (
-                  <span className="absolute bottom-4 right-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[var(--teal)] shadow-sm ring-1 ring-[var(--teal)]/15">
-                    Reflected
+                  <span className="absolute bottom-4 end-4 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold text-[var(--teal)] shadow-sm ring-1 ring-[var(--teal)]/15">
+                    {t("reflectReflected")}
                   </span>
                 ) : null}
-                {/* Audio button */}
-                <div className="absolute right-4 top-4">
+                <div className="absolute end-4 top-4">
                   <AyahAudioButton verseKey={ayah.verseKey} />
                 </div>
                 <p className="text-xs font-semibold tracking-wide uppercase text-[var(--peach)]">
-                  {formatVerseCitation(ayah)}
+                  <span className="bidi-plain">{formatVerseCitation(ayah)}</span>
                 </p>
-                {/* Ayah */}
                 {ayah.arabicText ? (
                   <p
                     dir="rtl"
                     lang="ar"
-                    className="mt-4 text-2xl leading-[1.9] text-[#0f4f5f]"
+                    className="ayah-arabic mt-4 pe-12 text-2xl text-[#0f4f5f]"
                   >
                     {ayah.arabicText}
                   </p>
                 ) : null}
-                {/* Translation */}
                 {ayah.translation ? (
-                  <p className="mt-4 leading-relaxed text-slate-600">{ayah.translation}</p>
+                  <p className="mt-4 leading-relaxed text-slate-600" dir="auto">
+                    {ayah.translation}
+                  </p>
                 ) : null}
-                {/* open this ayah */}
-                <p className="mt-5 text-xs font-medium text-[var(--teal)] opacity-0 transition group-hover:opacity-60">
-                  Open this ayah →
+                <p className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-[var(--teal)] opacity-0 transition group-hover:opacity-60">
+                  {t("reflectOpenAyah")}
+                  <span aria-hidden className="rtl:rotate-180">→</span>
                 </p>
               </article>
             ))}
 
             {/* Pagination */}
           {!loading && !error && ayahs.length > PER_PAGE ? (
-            <nav className="flex flex-wrap items-center justify-center gap-2 pt-2" aria-label="Search result pages">
+            <nav className="flex flex-wrap items-center justify-center gap-2 pt-2" aria-label={t("reflectPaginationLabel")}>
               <button
                 type="button"
                 disabled={page <= 1}
                 onClick={() => updatePage(page - 1)}
                 className="cursor-pointer rounded-full border border-[var(--border)] bg-white px-4 py-2 text-sm text-slate-700 disabled:opacity-40"
               >
-                Previous
+                {t("reflectPrevious")}
               </button>
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
                 <button
@@ -264,7 +265,7 @@ export default function ReflectFlow() {
                 onClick={() => updatePage(page + 1)}
                 className="cursor-pointer rounded-full border border-[var(--border)] bg-white px-4 py-2 text-sm text-slate-700 disabled:opacity-40"
               >
-                Next
+                {t("reflectNext")}
               </button>
             </nav>
           ) : null}

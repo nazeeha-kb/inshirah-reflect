@@ -32,7 +32,7 @@ export default function ReflectAyahPage() {
 
   const emotionQuery = useMemo(() => searchParams.get("q")?.trim() || "", [searchParams]);
   const queryTafseerSource = useMemo(() => searchParams.get("tafseer")?.trim() || "", [searchParams]);
-  const { tafseerSource, setTafseerSource } = useUISettings();
+  const { tafseerSource, setTafseerSource, t } = useUISettings();
   useEffect(() => {
     if (queryTafseerSource && queryTafseerSource !== tafseerSource) {
       setTafseerSource(queryTafseerSource);
@@ -202,7 +202,7 @@ export default function ReflectAyahPage() {
       const reflection = {
         tempId: crypto.randomUUID(),
         searchQuery: emotionQuery || "",
-        emotion: emotionQuery || "Selected ayah",
+        emotion: emotionQuery || t("reflectSelectedAyah"),
         userInput: emotionQuery || verseKey,
         tafseerSource,
         ayahs: [ayah],
@@ -213,10 +213,10 @@ export default function ReflectAyahPage() {
         verseKey,
       };
       saveReflection(reflection);
-      toast.success("Reflection saved.");
+      toast.success(t("reflectSaved"));
       startTransition(() => router.push("/reflections"));
     } catch {
-      toast.error("Could not save your reflection.");
+      toast.error(t("reflectSaveFailed"));
     } finally {
       setSaving(false);
       createInFlight.current = false;
@@ -235,9 +235,9 @@ export default function ReflectAyahPage() {
                 ? `/reflect?q=${encodeURIComponent(emotionQuery)}&tafseer=${encodeURIComponent(tafseerSource)}`
                 : "/"
             }
-            className="text-sm font-medium text-[var(--teal)] hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-medium text-[var(--teal)] hover:underline"
           >
-            ← Back
+            <span aria-hidden className="rtl:rotate-180">←</span> {t("reflectBack")}
           </Link>
         </div>
 
@@ -248,23 +248,23 @@ export default function ReflectAyahPage() {
             <p className="surface-card border-rose-300 p-6 text-sm text-rose-700">{error}</p>
           ) : ayah ? (
             <article className="surface-card relative p-6 sm:p-10">
-              <div className="absolute right-4 top-4">
+              <div className="absolute end-4 top-4">
                 <AyahAudioButton verseKey={ayah.verseKey} />
               </div>
               <p className="text-xs font-semibold tracking-wide uppercase text-[var(--peach)]">
-                {formatVerseCitation(ayah)}
+                <span className="bidi-plain">{formatVerseCitation(ayah)}</span>
               </p>
               {ayah.arabicText ? (
                 <p
                   dir="rtl"
                   lang="ar"
-                  className="mt-6 text-center sm:text-3xl text-2xl leading-[1.9] text-[#0f4f5f]"
+                  className="ayah-arabic mt-6 text-center text-2xl text-[#0f4f5f] sm:text-3xl"
                 >
                   {ayah.arabicText}
                 </p>
               ) : null}
               {ayah.translation ? (
-              <p className="mt-4 text-center leading-relaxed text-slate-600 border bg-slate-100 border-slate-200 rounded-xl p-4">
+              <p className="mt-4 rounded-xl border border-slate-200 bg-slate-100 p-4 text-center leading-relaxed text-slate-600" dir="auto">
                   {ayah.translation}
                 </p>
               ) : null}
@@ -277,39 +277,39 @@ export default function ReflectAyahPage() {
         </section>
 
         <section className="paper-bg mt-12 rounded-3xl border border-[#d2c8b9] bg-[#fdfbf7] p-6 sm:p-8">
-          <h2 className="text-3xl font-semibold text-slate-700">Edit reflection</h2>
+          <h2 className="text-3xl font-semibold text-slate-700">{t("reflectEditHeading")}</h2>
           <div className="mt-6 space-y-8">
             <label htmlFor="edit-title" className="text-xs font-medium uppercase tracking-wider text-slate-600">
-              Title (optional)
+              {t("reflectTitleLabel")}
             </label>
             <input
               id="edit-title"
               name="title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Give your reflection a title"
+              placeholder={t("reflectTitlePlaceholder")}
               className="w-full border-b-2 border-[var(--border)] py-3 text-xl"
             />
             <label htmlFor="edit-tags" className="text-xs font-medium uppercase tracking-wider text-slate-600">
-              Tags
+              {t("reflectTagsLabel")}
             </label>
-            <TagInput id="edit-tags" tags={tags} onChange={setTags} placeholder="Add tags, press Enter" />
+            <TagInput id="edit-tags" tags={tags} onChange={setTags} placeholder={t("reflectTagsPlaceholder")} />
             <label htmlFor="edit-reflection" className="text-xs font-medium uppercase tracking-wider text-slate-600">
-              Your reflection
+              {t("reflectBodyLabel")}
             </label>
             <RichReflectionEditor
               id="edit-reflection"
               value={reflectionText}
               onChange={setReflectionText}
               rows={8}
-              placeholder="Begin your reflection here"
+              placeholder={t("reflectBodyPlaceholder")}
             />
             <div className="flex justify-end gap-3">
               <Link
                 href="/reflections"
                 className="inline-flex items-center rounded-full border border-[var(--border)] px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-white"
               >
-                Cancel
+                {t("reflectCancel")}
               </Link>
               <button
                 type="button"
@@ -317,7 +317,7 @@ export default function ReflectAyahPage() {
                 disabled={!reflectionText.trim() || saving}
                 className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white transition enabled:hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:focus-ring"
               >
-                {saving ? "Saving…" : "Save changes"}
+                {saving ? t("reflectSaving") : t("reflectSave")}
               </button>
             </div>
           </div>

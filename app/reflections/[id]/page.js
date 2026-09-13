@@ -15,6 +15,7 @@ import { getReflectionById, updateReflection } from "@/lib/storage/reflections";
 import SyncStatusBadge from "@/components/SyncStatusBadge";
 import { toast } from "sonner";
 import ReflectionSearchLink from "@/components/ReflectionSearchLink";
+import { ChevronBack } from "@/components/DirectionalIcon";
 
 export default function ReflectionDetailPage() {
   const params = useParams();
@@ -30,7 +31,7 @@ export default function ReflectionDetailPage() {
   const [reflectionRecord, setReflectionRecord] = useState(null);
   const [createdAt, setCreatedAt] = useState("");
   const [updatedAt, setUpdatedAt] = useState("");
-  const { tafseerSource, showTafseer } = useUISettings();
+  const { tafseerSource, showTafseer, t, language } = useUISettings();
   const lastTafseerSync = useRef("");
 
   useEffect(() => {
@@ -142,28 +143,28 @@ export default function ReflectionDetailPage() {
       <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <Link href="/reflections" className="font-medium text-[var(--teal)] hover:underline">
-            ← My Reflections
+            <ChevronBack className="me-1 inline size-4" />{t("reflectionsBackToList")}
           </Link>
         </div>
       
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--peach)]">Edit reflection</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--peach)]">{t("reflectEditHeading")}</p>
         <ReflectionSearchLink reflection={reflectionRecord} className="mt-2 block w-full rounded-lg focus-visible:focus-ring py-2">
           <p className="text-sm text-slate-600 hover:underline">
-          Back to results on:{" "}
+          {t("reflectionsSearchResultsOn")}{" "}
           <span className="font-medium text-slate-800">&ldquo;{emotion || "—"}&rdquo;</span>
         </p>
         </ReflectionSearchLink>
        
           <h1 className="font-serif text-3xl text-[var(--teal)] sm:text-4xl">
-            {title.trim() || "Untitled reflection"}
+            {title.trim() || t("reflectionsUntitled")}
           </h1>
 
-        <section className="mt-8 space-y-6" aria-label="Verses">
+        <section className="mt-8 space-y-6" aria-label={t("reflectionVersesLabel")}>
           {ayahs.map((ayah) => (
             <article key={ayah.id ?? ayah.verseKey} className="surface-card p-6 sm:p-8">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-xs font-semibold tracking-wide uppercase text-[var(--peach)]">
-                  {formatVerseCitation(ayah)}
+                  <span className="bidi-plain">{formatVerseCitation(ayah)}</span>
                 </p>
                 <AyahAudioButton verseKey={ayah.verseKey} />
               </div>
@@ -171,12 +172,12 @@ export default function ReflectionDetailPage() {
               <p
                   dir="rtl"
                   lang="ar"
-                  className="mt-6 text-center md:text-3xl text-2xl leading-[1.9] text-[#0f4f5f]"
+                  className="ayah-arabic mt-6 text-center text-2xl text-[#0f4f5f] md:text-3xl"
                 >
               {ayah.arabicText}
               </p>
               {/* Translation */}
-              <p className="mt-4 text-center leading-relaxed text-slate-600 border bg-slate-100 border-slate-200 rounded-xl p-4">
+              <p className="mt-4 rounded-xl border border-slate-200 bg-slate-100 p-4 text-center leading-relaxed text-slate-600" dir="auto">
               {ayah.translation}</p>
               {/* Tafseer */}
               <AyahTafseerBlock tafseer={ayah.tafseer} className="mt-5" />
@@ -187,28 +188,26 @@ export default function ReflectionDetailPage() {
 
         {/* Reflection section */}
         <section className="paper-bg mt-12 rounded-3xl p-6 sm:p-8 border border-[#d2c8b9] bg-[#fdfbf7]">
-          <div className="w-full flex justify-between">
-            <h2 className="text-3xl text-slate-700 font-semibold">Edit reflection</h2>
+          <div className="flex w-full justify-between gap-4">
+            <h2 className="text-3xl font-semibold text-slate-700">{t("reflectEditHeading")}</h2>
 <div>
   {createdAt ? (
     <p className="mt-2 text-xs text-slate-500">
-      Saved{" "}
-      {new Date(createdAt).toLocaleDateString(undefined, {
+      {t("reflectionSavedOn", { date: new Date(createdAt).toLocaleDateString(language === "ar" ? "ar" : "en", {
         day: "numeric",
         month: "long",
         year: "numeric",
-      })}
+      }) })}
     </p>
   ) : null}
 
   {updatedAt ? (
     <p className="mt-2 text-xs text-slate-500">
-      Updated at{" "}
-      {new Date(updatedAt).toLocaleDateString(undefined, {
+      {t("reflectionUpdatedOn", { date: new Date(updatedAt).toLocaleDateString(language === "ar" ? "ar" : "en", {
         day: "numeric",
         month: "long",
         year: "numeric",
-      })}
+      }) })}
     </p>
   ) : null}
 {/* 
@@ -221,22 +220,22 @@ export default function ReflectionDetailPage() {
           </div>
           <div className="mt-6 space-y-8">
             <label htmlFor="edit-title" className="text-xs tracking-wider font-medium text-slate-600 uppercase">
-              Title (optional)
+              {t("reflectTitleLabel")}
             </label>
             <input
               id="edit-title"
               name="title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Give your reflection a title"
+              placeholder={t("reflectTitlePlaceholder")}
               className="w-full border-b-2 border-[var(--border)] py-3 text-xl "
             />
             <label htmlFor="edit-tags" className="text-xs tracking-wider font-medium text-slate-600 uppercase">
-              Tags
+              {t("reflectTagsLabel")}
             </label>
-            <TagInput id="edit-tags" tags={tags} onChange={setTags} placeholder="Add tags, press Enter" />
+            <TagInput id="edit-tags" tags={tags} onChange={setTags} placeholder={t("reflectTagsPlaceholder")} />
             <label htmlFor="edit-reflection" className="text-xs tracking-wider font-medium text-slate-600 uppercase">
-              Your reflection
+              {t("reflectBodyLabel")}
             </label>
             {/* Reflection box */}
             <div>
@@ -247,7 +246,7 @@ export default function ReflectionDetailPage() {
                 updatedAt={updatedAt}
                 onChange={setReflectionText}
                 rows={8}
-                placeholder="Begin your reflection here"
+                placeholder={t("reflectBodyPlaceholder")}
               />
 
             </div>
@@ -256,7 +255,7 @@ export default function ReflectionDetailPage() {
                 href="/reflections"
                 className="inline-flex items-center rounded-full border border-[var(--border)] px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-white"
               >
-                Cancel
+                {t("reflectCancel")}
               </Link>
               <button
                 type="button"

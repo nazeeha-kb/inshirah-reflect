@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { useUISettings } from "@/components/UISettingsProvider";
 import { loadGuestProfile, saveGuestProfile } from "@/lib/profile/guestProfile";
 import { toast } from "sonner";
 
 function ProfileSkeleton() {
+  const { t } = useUISettings();
   return (
-    <section className="surface-card animate-pulse rounded-3xl p-6 sm:p-8" aria-busy="true" aria-label="Loading profile">
+    <section className="surface-card animate-pulse rounded-3xl p-6 sm:p-8" aria-busy="true" aria-label={t("profileLoading")}>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <div className="mx-auto h-24 w-24 shrink-0 rounded-full bg-slate-200 sm:mx-0" />
         <div className="flex flex-1 flex-col gap-3">
@@ -22,6 +24,7 @@ function ProfileSkeleton() {
 
 export default function ProfileCard() {
   const { authReady, user, isAuthenticated, refreshSession, updateGuestDisplayName } = useAuth();
+  const { t } = useUISettings();
   const [loading, setLoading] = useState(true);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
@@ -84,7 +87,7 @@ export default function ProfileCard() {
         setNameDraft(profile.name);
         if (nextAvatar !== undefined) setAvatarUrl(nextAvatar);
         updateGuestDisplayName?.(profile.name);
-        toast.success("Profile updated");
+        toast.success(t("profileUpdated"));
         return;
       }
 
@@ -107,10 +110,10 @@ export default function ProfileCard() {
       setNameDraft(data.user?.name || nameDraft);
       if (nextAvatar !== undefined) setAvatarUrl(data.user?.avatarUrl || null);
       await refreshSession();
-      toast.success("Profile updated");
+      toast.success(t("profileUpdated"));
     } catch (error) {
       console.error("[ProfileCard] Save failed:", error);
-      toast.error(error.message || "Could not save profile");
+      toast.error(error.message || t("profileUpdateFailed"));
     } finally {
       setSaving(false);
     }
@@ -119,7 +122,7 @@ export default function ProfileCard() {
   async function handleNameSave() {
     const trimmed = nameDraft.trim();
     if (!trimmed) {
-      toast.error("Please enter a name");
+      toast.error(t("profilePleaseEnterName"));
       return;
     }
     setEditingName(false);
@@ -134,11 +137,11 @@ export default function ProfileCard() {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
+      toast.error(t("profileChooseImage"));
       return;
     }
     if (file.size > 512 * 1024) {
-      toast.error("Image must be under 512KB");
+      toast.error(t("profileImageSize"));
       return;
     }
 
@@ -149,7 +152,7 @@ export default function ProfileCard() {
       setAvatarUrl(dataUrl);
       await persistProfile({ avatarUrl: dataUrl });
     };
-    reader.onerror = () => toast.error("Could not read image");
+    reader.onerror = () => toast.error(t("profileCouldNotRead"));
     reader.readAsDataURL(file);
     event.target.value = "";
   }
@@ -167,7 +170,7 @@ export default function ProfileCard() {
     return (
       <section className="surface-card rounded-3xl p-6 sm:p-8">
         <p className="text-sm text-slate-600">
-          Sign in or continue as a guest to personalize your profile and track your reflection journey.
+          {t("profileSignInHint")}
         </p>
       </section>
     );
@@ -196,8 +199,8 @@ export default function ProfileCard() {
             type="button"
             onClick={handleAvatarPick}
             disabled={saving}
-            className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-[var(--teal-soft)] disabled:opacity-60"
-            aria-label="Change profile photo"
+            className="absolute -bottom-1 -end-1 flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-[var(--teal-soft)] disabled:opacity-60"
+            aria-label={t("profileChangePhotoAria")}
           >
             ✎
           </button>
@@ -210,16 +213,16 @@ export default function ProfileCard() {
           />
         </div>
 
-        <div className="min-w-0 flex-1 text-center sm:text-left">
+        <div className="min-w-0 flex-1 text-center sm:text-start">
           <div className="mb-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             {isGuest ? (
               <span className="rounded-full bg-[var(--peach-soft)] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--peach)]">
-                Guest
+                {t("profileGuest")}
               </span>
             ) : null}
             {user?.provider === "quran-foundation" ? (
               <span className="rounded-full bg-[var(--teal-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--teal)]">
-                Quran Foundation
+                {t("profileQuranFoundation")}
               </span>
             ) : null}
           </div>

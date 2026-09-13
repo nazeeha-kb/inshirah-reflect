@@ -13,12 +13,12 @@ export default function MarkdownContent({ children, className = "" }) {
           p: ({ ...props }) => <p className="mb-2 last:mb-0 leading-relaxed" {...props} />,
           strong: ({ ...props }) => <strong className="font-semibold text-slate-900" {...props} />,
           em: ({ ...props }) => <em className="italic" {...props} />,
-          ul: ({ ...props }) => <ul className="mb-2 list-disc space-y-1 pl-5 last:mb-0" {...props} />,
-          ol: ({ ...props }) => <ol className="mb-2 list-decimal space-y-1 pl-5 last:mb-0" {...props} />,
+          ul: ({ ...props }) => <ul className="mb-2 list-disc space-y-1 ps-5 last:mb-0" {...props} />,
+          ol: ({ ...props }) => <ol className="mb-2 list-decimal space-y-1 ps-5 last:mb-0" {...props} />,
           li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
           blockquote: ({ ...props }) => (
             <blockquote
-              className="my-2 border-l-4 border-[var(--teal)]/50 pl-3 italic text-slate-600"
+              className="my-2 border-s-4 border-[var(--teal)]/50 ps-3 italic text-slate-600"
               {...props}
             />
           ),

@@ -6,7 +6,7 @@ import { useUISettings } from "@/components/UISettingsProvider";
 import { getTafseerSourceMeta } from "@/lib/tafseerSources";
 
 export default function AyahTafseerBlock({ tafseer, className = "" }) {
-  const { showTafseer, tafseerSource } = useUISettings();
+  const { showTafseer, tafseerSource, t } = useUISettings();
   const text = getTafseerText(tafseer);
 
   return (
@@ -20,9 +20,9 @@ export default function AyahTafseerBlock({ tafseer, className = "" }) {
       </div>
       {showTafseer && text ? (
         <div className="mt-6 rounded-xl border border-green-300 bg-green-50/70 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-green-700">Tafsir</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-green-700">{t("tafsirLabel")}</p>
           <p className="mt-2 text-xs text-green-700">
-            Source: {getTafseerSourceMeta(tafseerSource).label}
+            {t("tafsirSource", { source: getTafseerSourceMeta(tafseerSource).label })}
           </p>
           <p className="mt-6 text-sm leading-relaxed text-slate-800">{text}</p>
         </div>

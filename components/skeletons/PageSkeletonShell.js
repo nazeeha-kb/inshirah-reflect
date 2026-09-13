@@ -23,7 +23,7 @@ export function ReflectResultsPageSkeleton() {
         {[0, 1, 2].map((i) => (
           <article key={i} className="surface-card space-y-4 p-6 sm:p-8">
             <SkeletonBar className="h-3 w-28" />
-            <SkeletonBar className="ml-auto h-10 w-full max-w-md" />
+            <SkeletonBar className="ms-auto h-10 w-full max-w-md" />
             <SkeletonBar className="h-4 w-full" />
             <SkeletonBar className="h-4 w-[90%]" />
             <SkeletonBar className="h-4 w-[75%]" />
@@ -40,7 +40,7 @@ export function ReflectAyahPageSkeleton() {
       <SkeletonBar className="h-4 w-16" />
       <article className="surface-card mt-6 space-y-4 p-6 sm:p-8">
         <SkeletonBar className="h-3 w-28" />
-        <SkeletonBar className="ml-auto h-10 w-full max-w-md" />
+            <SkeletonBar className="ms-auto h-10 w-full max-w-md" />
         <SkeletonBar className="h-4 w-full" />
         <SkeletonBar className="h-4 w-[88%]" />
       </article>
@@ -81,7 +81,7 @@ export function ReflectionDetailPageSkeleton() {
       <SkeletonBar className="mt-3 h-10 w-2/3" />
       <article className="surface-card mt-8 space-y-4 p-6 sm:p-8">
         <SkeletonBar className="h-3 w-24" />
-        <SkeletonBar className="ml-auto h-10 w-full max-w-lg" />
+        <SkeletonBar className="ms-auto h-10 w-full max-w-lg" />
         <SkeletonBar className="h-4 w-full" />
       </article>
       <article className="paper-bg mt-12 space-y-4 rounded-3xl border border-[#d2c8b9] p-6 sm:p-8">

@@ -97,7 +97,7 @@ export default function RichReflectionEditor({ id, value, onChange, placeholder,
             <button
               type="button"
               onClick={() => setIsEditing(false)}
-              className="ml-auto inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-400 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50"
+              className="ms-auto inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-400 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50"
               aria-label="preview"
               title="preview"
             >

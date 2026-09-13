@@ -45,6 +45,8 @@
 @theme {
   --font-heading: var(--font-heading);
   --font-number: var(--font-number);
+  --font-arabic-ui: var(--font-arabic-ui);
+  --font-arabic-display: var(--font-arabic-display);
 }
 
 @layer base {
@@ -110,6 +112,20 @@
   color: rgba(30, 41, 59, 0.92);
 }
 
+.ayah-arabic {
+  font-family: var(--font-arabic-display), var(--font-arabic-ui), serif;
+  font-feature-settings: "liga" 1, "calt" 1;
+  letter-spacing: 0;
+  word-spacing: 0.02em;
+  line-height: 1.95;
+  text-align: start;
+}
+
+.bidi-plain {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
 @layer base {
   body {
     @apply min-h-screen bg-[#f8f6f2] text-[#1f2937];
@@ -117,6 +133,52 @@
     font-family: var(--font-body), sans-serif;
     line-height: 1.55;
     text-rendering: optimizeLegibility;
+  }
+
+  html.lang-ar body {
+    font-family: var(--font-arabic-ui), var(--font-body), sans-serif;
+    line-height: 1.75;
+    letter-spacing: 0;
+    word-spacing: 0.01em;
+  }
+
+  html.lang-ar .reflection-writing {
+    font-family: var(--font-arabic-ui), var(--font-body), sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+
+  html.lang-ar h1,
+  html.lang-ar h2,
+  html.lang-ar h3,
+  html.lang-ar .font-serif {
+    font-family: var(--font-arabic-display), var(--font-arabic-ui), serif;
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+
+  html.lang-ar .dashboard-card small {
+    letter-spacing: 0.08em;
+  }
+
+  html.lang-ar button,
+  html.lang-ar .rounded-full {
+    line-height: 1.4;
+  }
+
+  html.lang-ar input,
+  html.lang-ar textarea {
+    line-height: 1.7;
+  }
+
+  html.lang-ar ::placeholder {
+    letter-spacing: 0;
+  }
+
+  html.lang-ar .home-eyebrow,
+  html.lang-ar .home-how-heading,
+  html.lang-ar .how-step-label {
+    letter-spacing: 0.06em;
   }
 }
 

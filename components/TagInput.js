@@ -61,7 +61,7 @@ export default function TagInput({ id, tags, onChange, placeholder = "Add a tag,
               <button
                 type="button"
                 onClick={() => remove(tag)}
-                className="ml-0.5 rounded-full p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="ms-0.5 rounded-full p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                 aria-label={`Remove tag ${tag}`}
               >
                 ×

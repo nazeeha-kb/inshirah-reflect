@@ -5,6 +5,8 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import ProfileCard from "@/components/dashboard/ProfileCard";
 import { useAuth } from "@/components/AuthProvider";
+import { useUISettings } from "@/components/UISettingsProvider";
+import { ChevronForward } from "@/components/DirectionalIcon";
 import {
   formatInsightMonthDay,
   getDailyReflectionStreak,
@@ -15,6 +17,7 @@ import { getStoredReflections } from "@/lib/storage/reflections";
 
 export default function DashboardPage() {
   const { authReady, streak: authStreak, user } = useAuth();
+  const { t, language } = useUISettings();
   const [reflections, setReflections] = useState([]);
 
   useEffect(() => {
@@ -32,60 +35,66 @@ export default function DashboardPage() {
   const streakHint = !authReady
     ? null
     : user?.kind === "guest"
-      ? "Guest streak — saved on this device"
+      ? t("dashboardStreakGuest")
       : user?.kind === "user"
-        ? "Synced with your account activity"
-        : "Based on reflections saved on this device";
+        ? t("dashboardStreakSynced")
+        : t("dashboardStreakLocal");
+
+  const lastLabel = lastIso
+    ? new Date(lastIso).toLocaleDateString(language === "ar" ? "ar" : "en", {
+        month: "long",
+        day: "numeric",
+      })
+    : null;
 
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-10 sm:px-6 md:pt-15s">
-
         <div className="space-y-8">
           <ProfileCard />
 
           <div className="grid grid-cols-12 gap-4">
             <section className="surface-card dashboard-card col-span-full sm:col-span-6">
-              <small>Milestones</small>
+              <small>{t("dashboardMilestones")}</small>
               <p className="dashboard-card__number">{total}</p>
-              <p className="text-md font-semibold text-slate-500">Total Reflections</p>
+              <p className="text-md font-semibold text-slate-500">{t("dashboardTotalReflections")}</p>
             </section>
 
             <section className="surface-card dashboard-card col-span-full sm:col-span-6">
-              <small>Consistency</small>
+              <small>{t("dashboardConsistency")}</small>
               <p className="dashboard-card__number">{authReady ? reflectionStreak : "—"}</p>
-              <p className="text-md font-semibold text-slate-500">Day Streak</p>
+              <p className="text-md font-semibold text-slate-500">{t("dashboardDayStreak")}</p>
               {streakHint ? <p className="text-xs text-slate-400">{streakHint}</p> : null}
               {longestStreak > reflectionStreak ? (
-                <p className="text-xs text-slate-400">Longest: {longestStreak} days</p>
+                <p className="text-xs text-slate-400">{t("dashboardLongest", { count: longestStreak })}</p>
               ) : null}
             </section>
 
             <section className="surface-card dashboard-card col-span-full gap-6 sm:col-span-6">
-              <small>Inner landscape</small>
-              <div className="font-serif text-2xl font-light tabular-nums text-[var(--teal)] md:text-4xl">
+              <small>{t("dashboardInnerLandscape")}</small>
+              <div className="font-serif text-2xl font-light text-[var(--teal)] md:text-4xl">
                 {themeWord ? (
                   <div className="flex flex-col">
-                    You often reflect on
-                    <span className="font-serif italic text-[var(--peach)]">{themeWord}</span>
+                    {t("dashboardOftenReflect")}
+                    <span className="bidi-plain font-serif italic text-[var(--peach)]">{themeWord}</span>
                   </div>
                 ) : (
-                  "Your themes will emerge as you journal and tag your reflections."
+                  t("dashboardThemesEmpty")
                 )}
               </div>
             </section>
 
             <section className="surface-card dashboard-card col-span-full gap-6 sm:col-span-6">
-              <small>Recency</small>
-              <div className="font-serif text-2xl font-light tabular-nums text-[var(--teal)] md:text-4xl">
-                {lastIso ? (
+              <small>{t("dashboardRecency")}</small>
+              <div className="font-serif text-2xl font-light text-[var(--teal)] md:text-4xl">
+                {lastLabel ? (
                   <div className="flex flex-col">
-                    Last reflection:{" "}
-                    <span className="font-serif text-slate-500">{formatInsightMonthDay(lastIso)}</span>
+                    {t("dashboardLastReflection")}{" "}
+                    <span className="font-serif text-slate-500">{lastLabel}</span>
                   </div>
                 ) : (
-                  "No reflections yet."
+                  t("dashboardNoReflections")
                 )}
               </div>
             </section>
@@ -97,13 +106,14 @@ export default function DashboardPage() {
             href="/"
             className="inline-flex h-12 min-w-[16rem] items-center justify-center rounded-full bg-[var(--teal)] px-8 text-sm font-semibold text-white shadow-lg transition hover:brightness-105 focus-visible:focus-ring"
           >
-            + Write a New Reflection
+            {t("dashboardWriteNew")}
           </Link>
           <Link
             href="/reflections"
-            className="text-sm font-semibold text-slate-500 transition hover:text-[var(--teal)]"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 transition hover:text-[var(--teal)]"
           >
-            View full history →
+            {t("dashboardViewHistory")}
+            <ChevronForward className="size-4" />
           </Link>
         </div>
       </main>
